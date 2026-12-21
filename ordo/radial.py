@@ -17,9 +17,9 @@ BUILTINS: Dict[str, Tuple[str, str]] = {
     "undo": ("Откатить", "undo"),
     "watch": ("Слежение", "pause"),
     "downloads": ("Загрузки", "folder"),
-    "open": ("Открыть Ordo", "home"),
+    "open": ("Открыть Ordo", "home"),\n    "search": ("Быстрый поиск", "search"),
 }
-DEFAULT_ITEMS = ["builtin:sort", "builtin:undo", "builtin:watch", "builtin:downloads", "builtin:open"]
+DEFAULT_ITEMS = ["builtin:sort", "builtin:undo", "builtin:watch", "builtin:downloads", "builtin:open", "builtin:search"]
 
 
 @dataclass
