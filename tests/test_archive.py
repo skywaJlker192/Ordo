@@ -68,3 +68,14 @@ def test_apply_refuses_to_overwrite_a_file_created_after_preview(tmp_path):
     with pytest.raises(FileExistsError):
         apply_archive_plan(plan)
     assert target.read_bytes() == b"keep me"
+
+
+def test_apply_refuses_source_changes_after_preview(tmp_path):
+    source, destination = tmp_path / "source", tmp_path / "result"
+    _write(source / "note.txt", b"before")
+    plan = plan_archive(source, destination)
+    (source / "note.txt").write_bytes(b"after")
+    with pytest.raises(RuntimeError, match="изменился"):
+        apply_archive_plan(plan)
+    assert not destination.exists()
+    assert (source / "note.txt").read_bytes() == b"after"
