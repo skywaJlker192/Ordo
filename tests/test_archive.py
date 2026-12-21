@@ -19,7 +19,7 @@ def test_30_files_group_duplicates_and_preserve_source(tmp_path):
     destination = tmp_path / "result"
     _write(source / "one" / "report.txt", b"first report")
     _write(source / "two" / "report.txt", b"different report")
-    _write(source / "copy" / "report-copy.txt", b"first report")
+    _write(source / "copy" / "report-copy.txt", b"content 0")
     for number in range(27):
         _write(source / f"set-{number % 3}" / f"item-{number}.txt", f"content {number}".encode())
 
