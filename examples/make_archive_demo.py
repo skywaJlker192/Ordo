@@ -17,10 +17,17 @@ def build_demo(root: Path) -> int:
         ("Архивы/Отчёт.txt", b"Версия отчёта Б — содержимое отличается"),
         ("Дубли/копия-07.txt", b"Демонстрационное содержимое 07"),
     ]
-    records.extend(
-        (f"Пакет-{n % 4 + 1}/файл-{n:02d}.txt", f"Демонстрационное содержимое {n:02d}".encode())
-        for n in range(27)
-    )
+    extensions = ["txt", "pdf", "png", "zip", "py"]
+    for number in range(27):
+        ext = "txt" if number == 7 else extensions[number % len(extensions)]
+        payload = f"Демонстрационное содержимое {number:02d}".encode()
+        if ext == "pdf":
+            payload = b"%PDF-1.4\\n" + payload
+        elif ext == "png":
+            payload = b"\\x89PNG\\r\\n\\x1a\\n" + payload
+        elif ext == "zip":
+            payload = b"PK\\x03\\x04" + payload
+        records.append((f"Пакет-{number % 4 + 1}/файл-{number:02d}.{ext}", payload))
     # This file is an exact-content duplicate of файл-07.txt, but has another name.
     records[2] = ("Дубли/копия-07.txt", b"Демонстрационное содержимое 07")
     when = datetime(2026, 3, 10, 12, 0).timestamp()
