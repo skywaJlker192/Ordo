@@ -26,7 +26,7 @@ def clear_layout(layout) -> None:
 
 
 class DashboardPage(QWidget):
-    def __init__(self, state: AppState, run_now: Callable[[], None], parent: Optional[QWidget] = None):
+    def __init__(self, state: AppState, run_now: Callable[[], None], parent: Optional[QWidget] = None,\n                 archive_review: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self.setObjectName("Page")
         self.state = state
@@ -39,6 +39,9 @@ class DashboardPage(QWidget):
         self.run_btn = button("Разобрать сейчас", "primary", "bolt", run_now)
         self.header.add_action(self.watch_btn)
         self.header.add_action(self.run_btn)
+        if archive_review is not None:
+            self.archive_btn = button("Разобрать архив", "default", "folder", archive_review)
+            self.header.add_action(self.archive_btn)
         root.addWidget(self.header)
 
         stats = QHBoxLayout()
