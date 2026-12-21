@@ -29,7 +29,7 @@ def build_demo(root: Path) -> int:
             payload = b"PK\x03\x04" + payload
         records.append((f"Пакет-{number % 4 + 1}/файл-{number:02d}.{ext}", payload))
     # This file is an exact-content duplicate of файл-07.txt, but has another name.
-    records[2] = ("Дубли/копия-07.txt", b"Демонстрационное содержимое 07")
+    records[2] = ("Дубли/копия-07.txt", "Демонстрационное содержимое 07".encode("utf-8"))
     when = datetime(2026, 3, 10, 12, 0).timestamp()
     for relative, data in records:
         path = root / relative
