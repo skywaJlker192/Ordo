@@ -118,9 +118,9 @@ def apply_archive_plan(plan: ArchivePlan) -> Tuple[Path, ...]:
     copied: List[Path] = []
     for item in plan.copies:
         assert item.destination is not None
-        item.destination.parent.mkdir(parents=True, exist_ok=True)
         if _digest(item.source) != item.sha256:
             raise RuntimeError(f"Исходный файл изменился после предпросмотра: {item.source}")
+        item.destination.parent.mkdir(parents=True, exist_ok=True)
         # O_EXCL prevents overwriting even if another process creates the path
         # between planning and copying.
         try:
