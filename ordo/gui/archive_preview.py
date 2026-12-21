@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QDialog, QDialogButtonBox, QLabel, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+    QDialog, QDialogButtonBox, QLabel, QLineEdit, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
 from ..archive import ArchivePlan, apply_archive_plan
@@ -23,6 +23,11 @@ class ArchivePreviewDialog(QDialog):
         )
         summary.setWordWrap(True)
         layout.addWidget(summary)
+        self.filter = QLineEdit()
+        self.filter.setPlaceholderText("Фильтр по имени, папке, типу или дате")
+        self.filter.setClearButtonEnabled(True)
+        self.filter.textChanged.connect(self._filter_rows)
+        layout.addWidget(self.filter)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Файл из архива", "Тип", "Дата", "План"])
         self.tree.setColumnWidth(0, 300)
@@ -40,12 +45,20 @@ class ArchivePreviewDialog(QDialog):
                 row.setForeground(3, Qt.gray)
             self.tree.addTopLevelItem(row)
         layout.addWidget(self.tree, 1)
+        self.rows = [self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())]
         self.buttons = QDialogButtonBox()
         self.apply_button = self.buttons.addButton("Применить план", QDialogButtonBox.AcceptRole)
         self.cancel_button = self.buttons.addButton("Отмена", QDialogButtonBox.RejectRole)
         self.apply_button.clicked.connect(self._apply)
         self.cancel_button.clicked.connect(self.reject)
         layout.addWidget(self.buttons)
+
+    def _filter_rows(self, text: str) -> None:
+        query = text.casefold().strip()
+        for row in self.rows:
+            row.setHidden(bool(query) and not any(
+                query in row.text(column).casefold() for column in range(row.columnCount())
+            ))
 
     def _apply(self) -> None:
         try:
