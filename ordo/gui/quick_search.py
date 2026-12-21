@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from PyQt5.QtCore import Qt, QThread, QTimer, pyqtSignal
+from PyQt5.QtCore import Qt, QThread, QTimer, QSettings, pyqtSignal
 from PyQt5.QtGui import QDesktopServices, QGuiApplication
 from PyQt5.QtCore import QUrl
 from PyQt5.QtGui import QCursor, QColor
@@ -241,9 +241,19 @@ class QuickSearchDialog(QDialog):
         scope.setSpacing(8)
         self.roots = QComboBox()
         self._root_paths: List[Path] = []
-        for root in roots:
+        self._search_settings = QSettings("Ordo", "Ordo")
+        saved_roots = self._search_settings.value("quick_search/extra_roots", [], type=list) or []
+        self._base_root_keys = {
+            os.path.normcase(os.path.abspath(str(Path(root).expanduser())))
+            for root in roots
+        }
+        for root in [*roots, *(Path(value) for value in saved_roots)]:
             root = Path(root).expanduser()
-            if root.is_dir() and root not in self._root_paths:
+            key = os.path.normcase(os.path.abspath(str(root)))
+            if root.is_dir() and all(
+                os.path.normcase(os.path.abspath(str(existing))) != key
+                for existing in self._root_paths
+            ):
                 self._root_paths.append(root)
                 self.roots.addItem(str(root))
         scope.addWidget(QLabel("ПАПКА"))
@@ -320,10 +330,27 @@ class QuickSearchDialog(QDialog):
         chosen = QFileDialog.getExistingDirectory(self, "Выбери папку для поиска")
         if chosen:
             root = Path(chosen)
-            if root not in self._root_paths:
+            root_key = os.path.normcase(os.path.abspath(str(root)))
+            existing_index = next(
+                (i for i, existing in enumerate(self._root_paths)
+                 if os.path.normcase(os.path.abspath(str(existing))) == root_key),
+                None,
+            )
+            if existing_index is None:
                 self._root_paths.append(root)
                 self.roots.addItem(str(root))
-            self.roots.setCurrentIndex(self._root_paths.index(root))
+                existing_index = len(self._root_paths) - 1
+                self._save_extra_roots()
+            self.roots.setCurrentIndex(existing_index)
+
+    def _save_extra_roots(self) -> None:
+        extra_roots = [
+            str(root) for root in self._root_paths
+            if os.path.normcase(os.path.abspath(str(root))) not in self._base_root_keys
+            and root.is_dir()
+        ]
+        self._search_settings.setValue("quick_search/extra_roots", extra_roots)
+        self._search_settings.sync()
 
     def _schedule_search(self, *_args) -> None:
         self._timer.start()
