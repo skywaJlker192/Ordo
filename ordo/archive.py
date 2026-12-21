@@ -6,11 +6,12 @@ destination after the caller has shown the returned plan to the user.
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .filetypes import detect
 
@@ -117,9 +118,23 @@ def apply_archive_plan(plan: ArchivePlan) -> Tuple[Path, ...]:
     copied: List[Path] = []
     for item in plan.copies:
         assert item.destination is not None
-        if item.destination.exists():
-            raise FileExistsError(f"Файл появился после предпросмотра: {item.destination}")
         item.destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(item.source, item.destination)
+        if _digest(item.source) != item.sha256:
+            raise RuntimeError(f"Исходный файл изменился после предпросмотра: {item.source}")
+        # O_EXCL prevents overwriting even if another process creates the path
+        # between planning and copying.
+        try:
+            fd = os.open(item.destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+        except FileExistsError:
+            raise FileExistsError(f"Файл появился после предпросмотра: {item.destination}")
+        try:
+            with os.fdopen(fd, "wb") as target, item.source.open("rb") as source:
+                shutil.copyfileobj(source, target)
+            shutil.copystat(item.source, item.destination)
+            if _digest(item.destination) != item.sha256:
+                raise RuntimeError(f"Файл изменился во время копирования: {item.source}")
+        except Exception:
+            item.destination.unlink(missing_ok=True)
+            raise
         copied.append(item.destination)
     return tuple(copied)
