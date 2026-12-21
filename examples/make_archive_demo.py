@@ -13,20 +13,20 @@ def build_demo(root: Path) -> int:
         raise FileExistsError(f"Папка не пуста: {root}")
     root.mkdir(parents=True, exist_ok=True)
     records = [
-        ("Документы/Отчёт.txt", b"Версия отчёта А"),
-        ("Архивы/Отчёт.txt", b"Версия отчёта Б — содержимое отличается"),
-        ("Дубли/копия-07.txt", b"Демонстрационное содержимое 07"),
+        ("Документы/Отчёт.txt", "Версия отчёта А".encode("utf-8")),
+        ("Архивы/Отчёт.txt", "Версия отчёта Б — содержимое отличается".encode("utf-8")),
+        ("Дубли/копия-07.txt", "Демонстрационное содержимое 07".encode("utf-8")),
     ]
     extensions = ["txt", "pdf", "png", "zip", "py"]
     for number in range(27):
         ext = "txt" if number == 7 else extensions[number % len(extensions)]
         payload = f"Демонстрационное содержимое {number:02d}".encode()
         if ext == "pdf":
-            payload = b"%PDF-1.4\\n" + payload
+            payload = b"%PDF-1.4\n" + payload
         elif ext == "png":
-            payload = b"\\x89PNG\\r\\n\\x1a\\n" + payload
+            payload = b"\x89PNG\r\n\x1a\n" + payload
         elif ext == "zip":
-            payload = b"PK\\x03\\x04" + payload
+            payload = b"PK\x03\x04" + payload
         records.append((f"Пакет-{number % 4 + 1}/файл-{number:02d}.{ext}", payload))
     # This file is an exact-content duplicate of файл-07.txt, but has another name.
     records[2] = ("Дубли/копия-07.txt", b"Демонстрационное содержимое 07")
