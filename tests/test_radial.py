@@ -7,7 +7,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("XDG_CONFIG_HOME", tempfile.mkdtemp(prefix="ordo-test-xdg-"))
 
-from ordo.config_io import default_config, save_raw  # noqa: E402
+from ordo.config_io import default_config, load_raw, save_raw  # noqa: E402
+from ordo.radial import default_radial  # noqa: E402
 from ordo.errors import ConfigError  # noqa: E402
 from ordo.radial import MAX_ITEMS, parse_radial, sector_at, sector_center_angle  # noqa: E402
 from ordo.rules import parse_config  # noqa: E402
@@ -197,3 +198,11 @@ def test_settings_card_saves_selection_and_rejects_conflicts(win, monkeypatch):
     card.keys.setText("Ctrl")  # без основной клавиши
     card.keys.editingFinished.emit()
     assert shown and win.state.raw["radial"]["hotkey"] == "Ctrl+Alt+Space"
+
+
+def test_previous_default_wheel_migrates_to_include_quick_search(tmp_path):
+    data = default_config()
+    data["radial"]["items"] = default_radial()["items"][:-1]
+    path = tmp_path / "config.json"
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
+    assert "builtin:search" in load_raw(path)["radial"]["items"]
