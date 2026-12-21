@@ -17,6 +17,12 @@ PRESET = Path(__file__).parent / "presets" / "downloads.json"
 def default_config() -> Dict[str, Any]:
     data = json.loads(PRESET.read_text(encoding="utf-8"))
     data.setdefault("radial", default_radial())
+    # Add a new built-in to users who still use the untouched previous defaults.
+    # Respect custom wheel selections.
+    radial = data.get("radial")
+    previous_items = default_radial()["items"][:-1]
+    if isinstance(radial, dict) and radial.get("items") == previous_items:
+        radial["items"] = default_radial()["items"]
     return data
 
 
