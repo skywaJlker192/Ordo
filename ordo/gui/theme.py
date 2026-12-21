@@ -1,4 +1,4 @@
-"""Тёмная тема Ordo: палитра и таблица стилей. Один акцентный цвет, остальное нейтральное."""
+"""Тёплая графитовая тема Ordo с медным акцентом и спокойной рабочей иерархией."""
 from __future__ import annotations
 
 import tempfile
@@ -11,33 +11,33 @@ from PyQt5.QtWidgets import QApplication, QWidget
 from . import icons
 
 C = {
-    "bg": "#0E1014",
-    "sidebar": "#12151B",
-    "surface": "#171B22",
-    "surface2": "#1D222B",
-    "surface3": "#252B36",
-    "border": "#262C37",
-    "border2": "#343C4B",
-    "text": "#E7EAF0",
-    "muted": "#8A93A6",
-    "muted2": "#5C6578",
-    "accent": "#5B6CFF",
-    "accent_hover": "#7482FF",
-    "accent_press": "#4A59E8",
-    "accent_text": "#9AA6FF",
-    "accent_soft": "rgba(91, 108, 255, 36)",
-    "success": "#3DD68C",
-    "success_soft": "rgba(61, 214, 140, 30)",
-    "warning": "#F5B94A",
-    "danger": "#F26D6D",
-    "danger_soft": "rgba(242, 109, 109, 30)",
-    "scroll": "#2B3240",
-    "scroll_hover": "#3A4356",
+    "bg": "#191A18",
+    "sidebar": "#20211E",
+    "surface": "#252622",
+    "surface2": "#2D2E29",
+    "surface3": "#383933",
+    "border": "#383A34",
+    "border2": "#505149",
+    "text": "#EEECE4",
+    "muted": "#AAA99F",
+    "muted2": "#77776D",
+    "accent": "#D08A54",
+    "accent_hover": "#E09A62",
+    "accent_press": "#B87342",
+    "accent_text": "#E9B185",
+    "accent_soft": "rgba(208, 138, 84, 34)",
+    "success": "#9BC28C",
+    "success_soft": "rgba(155, 194, 140, 28)",
+    "warning": "#D8B36B",
+    "danger": "#D77D70",
+    "danger_soft": "rgba(215, 125, 112, 28)",
+    "scroll": "#41433C",
+    "scroll_hover": "#55574E",
 }
 
 _QSS = Template("""
 * {
-    font-family: "Segoe UI", "Inter", "Roboto", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Segoe UI", "Tahoma", sans-serif;
     font-size: 13px;
     color: $text;
     outline: 0;
@@ -51,8 +51,8 @@ QToolTip {
 
 /* ---------- каркас ---------- */
 QWidget#Sidebar { background: $sidebar; border-right: 1px solid $border; }
-QFrame#Card { background: $surface; border: 1px solid $border; border-radius: 14px; }
-QFrame#CardInner { background: $surface2; border: 1px solid $border; border-radius: 10px; }
+QFrame#Card { background: $surface; border: 1px solid $border; border-radius: 9px; }
+QFrame#CardInner { background: $surface2; border: 1px solid $border; border-radius: 7px; }
 QFrame#Divider { background: $border; max-height: 1px; min-height: 1px; border: none; }
 QFrame#IconTile { background: $accent_soft; border-radius: 10px; }
 QFrame#BrandMark { background: transparent; }
@@ -85,7 +85,7 @@ QLabel[pill="danger"] {
 }
 QLabel[chip="true"] {
     background: $surface2; color: $accent_text; border: 1px solid $border;
-    border-radius: 7px; padding: 2px 8px; font-size: 12px;
+    border-radius: 4px; padding: 2px 7px; font-size: 12px;
 }
 
 /* ---------- кнопки ---------- */
@@ -119,7 +119,7 @@ QPushButton[nav="true"] {
     border: none; color: $muted; font-weight: 500;
 }
 QPushButton[nav="true"]:hover { background: $surface2; color: $text; }
-QPushButton[nav="true"]:checked { background: $accent_soft; color: $accent_text; font-weight: 600; }
+QPushButton[nav="true"]:checked { background: $accent_soft; color: $accent_text; font-weight: 600; border-left: 2px solid $accent; padding-left: 12px; }
 
 /* ---------- поля ввода ---------- */
 QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox {
