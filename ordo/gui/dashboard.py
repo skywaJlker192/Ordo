@@ -26,7 +26,8 @@ def clear_layout(layout) -> None:
 
 
 class DashboardPage(QWidget):
-    def __init__(self, state: AppState, run_now: Callable[[], None], parent: Optional[QWidget] = None,\n                 archive_review: Optional[Callable[[], None]] = None):
+    def __init__(self, state: AppState, run_now: Callable[[], None], parent: Optional[QWidget] = None,
+                 archive_review: Optional[Callable[[], None]] = None):
         super().__init__(parent)
         self.setObjectName("Page")
         self.state = state
