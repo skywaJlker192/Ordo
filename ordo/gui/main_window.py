@@ -21,6 +21,7 @@ from .automation import AutomationEngine
 from .archive_preview import ArchivePreviewDialog
 from .folders_page import FoldersPage
 from .history_page import HistoryPage
+from .quick_search import QuickSearchDialog
 from .preview import PreviewDialog
 from .radial_menu import RadialMenu
 from .rules_page import RulesPage, warn
@@ -276,6 +277,14 @@ class MainWindow(QMainWindow):
             self.radial_menu.set_items(items)
             self.radial_menu.popup()
 
+    def quick_search(self) -> None:
+        roots = [paths.downloads_dir()]
+        for spec in self.state.watch_folders:
+            folder = spec.get("folder") if isinstance(spec, dict) else spec
+            if folder:
+                roots.append(paths.expand(folder))
+        QuickSearchDialog(roots, self).exec_()
+
     def run_radial(self, item_id: str) -> None:
         kind, _, name = item_id.partition(":")
         if kind == "scenario":
@@ -283,6 +292,9 @@ class MainWindow(QMainWindow):
                 if sc.get("name") == name:
                     self.automation.run(sc, announce=True)
                     return
+        elif name == "search":
+            self.show_and_raise()
+            self.quick_search()
         elif name == "sort":
             self.show_and_raise()
             self.run_now()
