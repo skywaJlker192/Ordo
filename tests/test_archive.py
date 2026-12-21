@@ -5,6 +5,7 @@ import os
 import pytest
 
 from ordo.archive import apply_archive_plan, plan_archive
+from examples.make_archive_demo import build_demo
 
 
 def _write(path: Path, data: bytes, month: int = 3) -> None:
@@ -88,3 +89,16 @@ def test_apply_refuses_source_changes_after_preview(tmp_path):
         apply_archive_plan(plan)
     assert not destination.exists()
     assert (source / "note.txt").read_bytes() == b"after"
+
+
+def test_demo_generator_builds_mixed_archive(tmp_path):
+    source = tmp_path / "demo"
+    assert build_demo(source) == 30
+    plan = plan_archive(source, tmp_path / "result")
+    assert len(plan.items) == 30
+    assert len(plan.duplicates) == 1
+    assert len(plan.copies) == 29
+    assert len({item.kind for item in plan.items}) >= 4
+    reports = [item for item in plan.items if item.source.name == "Отчёт.txt"]
+    assert len(reports) == 2
+    assert reports[0].sha256 != reports[1].sha256
