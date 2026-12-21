@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from PyQt5.QtCore import Qt, QThread, QTimer, pyqtSignal
-from PyQt5.QtGui import QDesktopServices
+from PyQt5.QtGui import QDesktopServices, QGuiApplication
 from PyQt5.QtCore import QUrl
 from PyQt5.QtGui import QCursor, QColor
 from PyQt5.QtWidgets import QGraphicsDropShadowEffect
