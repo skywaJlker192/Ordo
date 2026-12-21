@@ -20,8 +20,17 @@ def test_30_files_group_duplicates_and_preserve_source(tmp_path):
     _write(source / "one" / "report.txt", b"first report")
     _write(source / "two" / "report.txt", b"different report")
     _write(source / "copy" / "report-copy.txt", b"content 0")
+    extensions = ["txt", "pdf", "png", "zip", "py"]
     for number in range(27):
-        _write(source / f"set-{number % 3}" / f"item-{number}.txt", f"content {number}".encode())
+        ext = "txt" if number == 7 else extensions[number % len(extensions)]
+        payload = f"content {number}".encode()
+        if ext == "pdf":
+            payload = b"%PDF-1.4\\n" + payload
+        elif ext == "png":
+            payload = b"\\x89PNG\\r\\n\\x1a\\n" + payload
+        elif ext == "zip":
+            payload = b"PK\\x03\\x04" + payload
+        _write(source / f"set-{number % 3}" / f"item-{number}.{ext}", payload)
 
     before = {
         str(path.relative_to(source)): path.read_bytes()
