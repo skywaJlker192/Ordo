@@ -82,7 +82,11 @@ def _journal() -> Journal:
 # ---------- команды ----------
 
 def cmd_archive_review(args) -> int:
-    plan = plan_archive(Path(args.source), Path(args.destination))
+    try:
+        plan = plan_archive(Path(args.source), Path(args.destination))
+    except ValueError as e:
+        print(f"Ошибка разбора архива: {e}", file=sys.stderr)
+        return 2
     print(f"Архив: {plan.source_root}")
     print(f"Результат: {plan.destination_root}")
     print(f"Файлов: {len(plan.items)}, копий: {len(plan.copies)}, точных дублей: {len(plan.duplicates)}")
