@@ -1,8 +1,10 @@
 """Быстрый поиск файлов и конвертация через LibreOffice."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -18,7 +20,6 @@ from PyQt5.QtWidgets import (
 
 from .. import paths
 from ..paths import expand
-from .theme import C
 
 
 def office_converter() -> Optional[str]:
@@ -26,11 +27,11 @@ def office_converter() -> Optional[str]:
     found = shutil.which("soffice") or shutil.which("soffice.exe")
     if found:
         return found
-    if __import__("sys").platform == "win32":
+    if sys.platform == "win32":
         for candidate in (
-            Path(__import__("os").environ.get("PROGRAMFILES", "C:/Program Files"))
+            Path(os.environ.get("PROGRAMFILES", "C:/Program Files"))
             / "LibreOffice/program/soffice.exe",
-            Path(__import__("os").environ.get("PROGRAMFILES(X86)", "C:/Program Files (x86)"))
+            Path(os.environ.get("PROGRAMFILES(X86)", "C:/Program Files (x86)"))
             / "LibreOffice/program/soffice.exe",
         ):
             if candidate.is_file():
@@ -66,7 +67,7 @@ class _SearchWorker(QThread):
         found: List[Path] = []
         ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", "$recycle.bin"}
         try:
-            for current, dirs, names in __import__("os").walk(self.root, followlinks=False):
+            for current, dirs, names in os.walk(self.root, followlinks=False):
                 dirs[:] = [name for name in dirs if name.casefold() not in ignored and not name.startswith(".")]
                 if self.isInterruptionRequested():
                     return
