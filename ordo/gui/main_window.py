@@ -6,17 +6,19 @@ from typing import Callable, List, Optional
 
 from PyQt5.QtCore import QByteArray, QSize, Qt, QTimer, QUrl, pyqtSignal
 from PyQt5.QtWidgets import (
-    QApplication, QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+    QApplication, QButtonGroup, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
     QScrollArea, QShortcut, QStackedWidget, QVBoxLayout, QWidget,
 )
 from PyQt5.QtGui import QDesktopServices, QKeySequence
 
 from .. import __version__, paths, radial
+from ..archive import plan_archive
 from ..cli import plural
 from ..errors import ConfigError
 from . import icons
 from .dashboard import DashboardPage
 from .automation import AutomationEngine
+from .archive_preview import ArchivePreviewDialog
 from .folders_page import FoldersPage
 from .history_page import HistoryPage
 from .preview import PreviewDialog
@@ -100,7 +102,7 @@ class MainWindow(QMainWindow):
         row.addWidget(self._build_sidebar())
 
         self.stack = QStackedWidget()
-        self.dashboard = DashboardPage(state, self.run_now)
+        self.dashboard = DashboardPage(state, self.run_now, archive_review=self.review_archive)
         self.rules = RulesPage(state)
         self.automation = AutomationEngine(state, self)
         self.scenarios = ScenariosPage(state, self.automation)
@@ -211,6 +213,25 @@ class MainWindow(QMainWindow):
             page.refresh()  # перерисовать «5 мин назад» и свежие цифры
 
     # ---------- действия ----------
+
+    def review_archive(self) -> None:
+        source = QFileDialog.getExistingDirectory(self, "Выбери исходную папку архива")
+        if not source:
+            return
+        destination = QFileDialog.getExistingDirectory(self, "Выбери отдельную папку для результата")
+        if not destination:
+            return
+        try:
+            plan = plan_archive(Path(source), Path(destination))
+        except (OSError, ValueError) as error:
+            warn(self, f"Не удалось подготовить план: {error}")
+            return
+        if not plan.items:
+            self.state.toast.emit("В исходной папке нет файлов для разбора", "info")
+            return
+        dlg = ArchivePreviewDialog(plan, self)
+        if dlg.exec_() == QDialog.Accepted:
+            self.state.toast.emit(f"Скопировано файлов: {len(dlg.copied)}. Исходная папка не изменена.", "success")
 
     def run_now(self, folder: Optional[Path] = None) -> None:
         try:
