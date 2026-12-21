@@ -12,6 +12,7 @@ from typing import List, Optional
 
 from . import __version__
 from .config_io import default_config
+from .archive import apply_archive_plan, plan_archive
 from .engine import PlannedOp, apply_plan, empty_trash, plan_files, scan, undo_batch
 from .errors import ConfigError
 from .journal import Journal
@@ -79,6 +80,28 @@ def _journal() -> Journal:
 
 
 # ---------- команды ----------
+
+def cmd_archive_review(args) -> int:
+    plan = plan_archive(Path(args.source), Path(args.destination))
+    print(f"Архив: {plan.source_root}")
+    print(f"Результат: {plan.destination_root}")
+    print(f"Файлов: {len(plan.items)}, копий: {len(plan.copies)}, точных дублей: {len(plan.duplicates)}")
+    for item in plan.items:
+        if item.duplicate_of:
+            print(f"  ДУБЛЬ  {item.relative_source} = {item.duplicate_of.relative_to(plan.source_root)}")
+        else:
+            print(f"  КОПИЯ  {item.relative_source} -> {item.destination.relative_to(plan.destination_root)}")
+    print("\nПредпросмотр завершён: исходная папка не изменялась.")
+    if not plan.copies:
+        return 0
+    answer = input("Создать копии в папке результата? [y/N] ").strip().lower()
+    if answer not in ("y", "yes", "д", "да"):
+        print("Отменено. Ничего не записано.")
+        return 0
+    copied = apply_archive_plan(plan)
+    print(f"Готово: создано копий — {len(copied)}. Исходная папка сохранена без изменений.")
+    return 0
+
 
 def cmd_init(args) -> int:
     target = config_path()
@@ -230,6 +253,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--folder")
     s.add_argument("--sweep", action="store_true", help="сначала разобрать то, что уже лежит")
 
+    s = sub.add_parser("archive-review", help="показать план безопасной сортировки архива")
+    s.add_argument("source", help="исходная папка с архивом")
+    s.add_argument("destination", help="отдельная папка для результата")
+
     s = sub.add_parser("undo", help="отменить последний пакет операций")
     s.add_argument("--batch", type=int, help="номер пакета из ordo history")
 
@@ -256,6 +283,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         if args.command == "gui":
             return cmd_gui(args)
+        if args.command == "archive-review":
+            return cmd_archive_review(args)
         if args.command == "init":
             return cmd_init(args)
         if args.command == "undo":
