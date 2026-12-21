@@ -40,6 +40,9 @@ def load_raw(path: Path) -> Dict[str, Any]:
     data.setdefault("rules", [])
     data.setdefault("scenarios", [])
     data.setdefault("radial", default_radial())
+    radial = data.get("radial")
+    if isinstance(radial, dict) and radial.get("items") == default_radial()["items"][:-1]:
+        radial["items"] = default_radial()["items"]
     return data
 
 
