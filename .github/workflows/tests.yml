@@ -1,0 +1,21 @@
+name: Проверка тестов
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить проект и зависимости тестов
+        run: python -m pip install -e ".[dev]"
+      - name: Запустить тесты
+        run: python -m pytest -q
+        env:
+          QT_QPA_PLATFORM: offscreen
