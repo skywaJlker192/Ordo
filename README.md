@@ -74,6 +74,9 @@ ordo gui
 
 ## Правила
 
+<img width="1226" height="786" alt="image" src="https://github.com/user-attachments/assets/fdb2eaf5-85c4-4c39-ba72-73a484937f94" />
+<img width="938" height="819" alt="image" src="https://github.com/user-attachments/assets/dfd3e558-1fb2-4cd8-99dc-1ecdb8faf5cd" />
+
 Правило читается как предложение: **ЕСЛИ** файл такой-то, **ТО** сделай так-то. Файл проверяется правилами сверху вниз, срабатывает первое подходящее (если у правила не снята галочка «остановиться после него»).
 
 **Создать правило:** вкладка Правила → «Новое правило». Всё заполняется формой, внизу окна сразу видно, как Ordo прочитает правило словами.
@@ -120,6 +123,8 @@ ordo gui
 Поля: `name`, `stem`, `ext`, `real_ext`, `type`, `path`, `size`, `age_days`, `mismatch`. Операции: `equals`, `not_equals`, `in`, `not_in`, `contains`, `not_contains`, `startswith`, `endswith`, `regex`, `gt`, `gte`, `lt`, `lte`. Действия: `move`/`copy` (`to`), `rename` (`template`), `trash`.
 
 ## Сценарии
+
+<img width="1098" height="746" alt="image" src="https://github.com/user-attachments/assets/ae91a4bc-dae5-4960-8c3d-17146af61f98" />
 
 Сценарий отвечает на вопрос «когда → что сделать» и собирается из блоков. Верхний блок («Когда…») запускает сценарий, ниже идут блоки действий, которые выполняются по порядку. Если какой-то шаг упал, остальные не выполняются, и Ordo покажет, что именно сломалось.
 
@@ -177,6 +182,13 @@ ordo gui
 <img width="841" height="764" alt="image" src="https://github.com/user-attachments/assets/6410e2f8-ba78-4874-9716-debeb18240bd" />
 
 ## Безопасный разбор отдельного архива
+
+**Как было до**
+<img width="661" height="203" alt="image" src="https://github.com/user-attachments/assets/ae44f95e-8120-49f7-932f-80538888384f" />
+
+**Как стало после**
+<img width="639" height="133" alt="image" src="https://github.com/user-attachments/assets/e8f4431f-c656-40de-b769-0cb042406777" />
+<img width="630" height="173" alt="image" src="https://github.com/user-attachments/assets/bf8c86c1-4c7d-4c2f-a838-e8c286c4a8c2" />
 
 Команда `archive-review` анализирует исходную папку рекурсивно и строит план без записи на диск. Файлы группируются в папке результата по определённому типу и дате изменения (`тип/ГГГГ-ММ`). Точный дубль определяется по SHA-256: в результат включается одна копия, остальные отмечаются в отчёте. Разные файлы с одинаковым именем сохраняются с суффиксами `(1)`, `(2)` и далее.
 
