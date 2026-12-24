@@ -170,6 +170,15 @@ ordo gui
 
 Если сочетание уже занято другой программой, Ordo покажет сообщение «Не удалось занять …»: выбери другое.
 
+## Журнал
+Запись всех операций которые произошли
+<img width="1152" height="881" alt="image" src="https://github.com/user-attachments/assets/cbc64874-a99a-49ad-9d18-92fb6719979c" />
+
+## Папки
+Контроль папок за которыми следит Ordo
+<img width="1045" height="773" alt="image" src="https://github.com/user-attachments/assets/e315a1ff-1bdf-4493-ba0e-a5f4a05c660a" />
+<img width="1207" height="298" alt="image" src="https://github.com/user-attachments/assets/fe3bfe0d-76c1-4b29-863f-c17b963e3700" />
+
 ## Радиальное меню
 
 Нажми `Ctrl+Alt+Space` в любой программе: у курсора плавно раскроется круг с пунктами. Выбери мышью или цифрой 1–8, `Esc` или клик мимо закрывает.
